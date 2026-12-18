@@ -2110,6 +2110,8 @@ html.reveal-on .reveal.is-in {
   text-transform: uppercase;
   color: var(--steel-2) !important;
 }
+.paper-abstract__heading { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 14px; }
+.paper-abstract__heading a { font-family: var(--mono); font-size: 11px; line-height: 1.5; }
 .paper-abstract p { margin: 0; font-size: 15.5px; line-height: 1.72; color: var(--prose-2); }
 
 .paper-figure { margin: 2em 0; }
