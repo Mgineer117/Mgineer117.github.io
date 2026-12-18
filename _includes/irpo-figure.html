@@ -1,0 +1,15 @@
+{% assign directory = site.baseurl | append: '/files/IRPO/' %}
+<figure class="paper-figure irpo-demo" markdown="0">
+  <div class="filters" style="align-items:center; margin-bottom:12px">
+    {% if include.second %}
+      <button type="button" class="filter-btn is-active" aria-pressed="true" data-gif="{{ directory }}{{ include.first }}.gif">{{ include.label }}</button>
+      <button type="button" class="filter-btn" aria-pressed="false" data-gif="{{ directory }}{{ include.second }}.gif">{{ include.alternate }}</button>
+    {% endif %}
+    <a href="{{ directory }}{{ include.first }}.gif" target="_blank" rel="noopener" style="margin-left:auto; font-size:13px">Full-size GIF &#8599;</a>
+  </div>
+  <button type="button" class="reel-stage reel-stage--fig" aria-pressed="false"
+          aria-label="Play animation. {{ include.alt | escape }}">
+    <img src="{{ directory }}{{ include.first }}-poster.jpg" alt="{{ include.alt | escape }}" loading="lazy" decoding="async">
+    <span class="reel-stage__play" aria-hidden="true"><span>&#9654;</span></span>
+  </button>
+</figure>

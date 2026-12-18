@@ -241,6 +241,12 @@ redirect_from:
     <div class="news reveal" id="news-list">
 
       <div class="news-row">
+        <span class="news-when">Dec 2026</span>
+        <span class="news-kind" data-kind="paper">Paper</span>
+        <div class="news-what">Our paper <a href="{{ base_path }}/publication/2026-01-30-IRPO"><em>&ldquo;Solving Sparse-Reward Environments using Meta-Gradients&rdquo;</em></a> was accepted at <b>ICLR 2027</b>.</div>
+      </div>
+
+      <div class="news-row">
         <span class="news-when">Aug 2026</span>
         <span class="news-kind" data-kind="paper">Paper</span>
         <div class="news-what"><em>&ldquo;Contraction-Aware Reinforcement Learning for Nonlinear Control with Statistical Robustness&rdquo;</em> accepted to <b>IEEE Transactions on Robotics</b>.</div>
