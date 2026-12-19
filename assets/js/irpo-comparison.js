@@ -69,7 +69,7 @@
   const lab = document.querySelector('.irpo-lab');
   const plots = Array.from(lab.querySelectorAll('canvas'), canvas => canvas.getContext('2d'));
   const scores = lab.querySelectorAll('.irpo-score span');
-  const colors = ['#da301e', '#7741a9', '#007f97', '#ba590e'];
+  const colors = ['#da301e', '#7741a9', '#cc187c', '#ba590e'];
   const blue = '#1146a2', green = '#008347', gold = '#ffd332';
   const width = 320, height = 250;
   const surface = document.createElement('canvas');
@@ -247,7 +247,7 @@
   const timeline = lab.querySelector('.irpo-time');
   const counter = lab.querySelector('.irpo-update');
   const settings = lab.querySelectorAll('.irpo-settings input[type=number]');
-  const rounds = 4, slow = 4.5, fast = 8;
+  const rounds = 3, slow = 4.5, fast = 8;
   const duration = rounds * slow + fast;
   timeline.max = duration;
   timeline.value = duration;
