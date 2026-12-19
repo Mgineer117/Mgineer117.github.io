@@ -30,14 +30,16 @@
 
   function simulate({ n, k, sub, target_kl, pg }) {
     const rewards = centers.slice(0, k);
-    const mean = rewards.reduce((p, c) => add(p, c, 1 / k), [0, 0]);
+    const bestIndex = scores => scores.reduce((b, s, i) => s.value > scores[b].value ? i : b, 0);
+    // Augmented PG fixes one reward by comparing J_ext at the intrinsic optima.
+    const pgReward = bestIndex(rewards.map(landscape));
     // N steps of gradient ascent on -||theta - c||². The Jacobian is a^N I.
     const a = 1 - 2 * sub;
     const adapt = (theta, c, steps = n) => lerp(c, theta, a ** steps);
     function evaluate(theta) {
       const options = rewards.map(c => adapt(theta, c));
       const scores = options.map(landscape);
-      const best = scores.reduce((b, s, i) => s.value > scores[b].value ? i : b, 0);
+      const best = bestIndex(scores);
       return { point: options[best], best, ...scores[best] };
     }
 
@@ -59,11 +61,11 @@
         meta = add(meta, g, scale);
       }
 
-      // 0.5 times the mean intrinsic gradient is exactly mean(center) - theta.
-      augmented = add(lerp(augmented, mean, pg), landscape(augmented).grad, pg);
+      // For the selected reward, 0.5 * grad J_int = center - theta.
+      augmented = add(lerp(augmented, rewards[pgReward], pg), landscape(augmented).grad, pg);
       plain = add(plain, landscape(plain).grad, pg);
     }
-    return { rewards, adapt, evaluate, history, n };
+    return { rewards, pgReward, adapt, evaluate, history, n };
   }
 
   const lab = document.querySelector('.irpo-lab');
@@ -254,7 +256,7 @@
   let run;
 
   function render(time) {
-    const { history, adapt, evaluate, rewards, n } = run;
+    const { history, adapt, evaluate, rewards, pgReward, n } = run;
     // Slow down the first few rounds to show adaptation, evaluation and the
     // meta step separately. Then carry the whole rollout with the meta-policy.
     const joint = time >= rounds * slow;
@@ -316,7 +318,7 @@
       const p = lerp(row[key], next[key], motion);
       trail(panel, [...past.map(h => h[key]), p], green, 'diamond');
       marker(panel, optimum, 'star', gold, 8.5);
-      if (index === 0) rewards.forEach((c, j) => marker(panel, c, 'star', colors[j], 7.5));
+      if (index === 0) marker(panel, rewards[pgReward], 'star', colors[pgReward], 7.5);
       diamond(panel, p);
       scores[index + 1].textContent = landscape(p).value.toFixed(3);
     }
