@@ -292,22 +292,48 @@
     marker(ctx, optimum, 'star', gold, 8.5);
     if (evaluated) diamond(ctx, evaluated.point);
 
-    if (rewards.length === 1) {
-      const done = ease((phase - 0.32) / 0.05);
-      const moving = ease((phase - 0.63) / 0.05);
-      const elapsed = offset => together ? time - (rounds - 0.32) * slow : (phase - offset) * slow;
-      const [mx] = project(meta);
-      const lift = -27 * ease((95 - mx) / 20);
-      label(ctx, meta, ['Meta-policy', 'update'], -48, lift, blue, together ? 1 : moving, elapsed(0.68));
-      label(ctx, lerp(origin, current.point, 0.46 + 0.07 * steps / n),
-        ['Subpolicy', 'updates'], 16, 24, colors[0], together ? 1 : 1 - done, elapsed(0));
-      if (evaluated) {
-        const [ex, ey] = project(evaluated.point);
+    const done = ease((phase - 0.32) / 0.05);
+    const moving = ease((phase - 0.63) / 0.05);
+    const elapsed = offset => together ? time - (rounds - 0.32) * slow : (phase - offset) * slow;
+
+    // Keep a single set of labels when several subpolicies share the same start.
+    const multi = rewards.length > 1;
+    const [mx, my] = project(meta);
+    const leftY = multi ? project(rewards[1])[1] : 0;
+    const clearance = ease((54 - Math.abs(my - leftY)) / 32);
+    const metaX = multi ? Math.max(56, mx - 56 - 36 * clearance) : mx - 48;
+    const lift = multi ? -27 * ease((110 - mx) / 20) + 10 * ease((mx - 180) / 50)
+      : -27 * ease((95 - mx) / 20);
+    label(ctx, meta, ['Meta-policy', 'update'], metaX - mx, lift, blue, together ? 1 : moving, elapsed(0.68));
+
+    // Follow the branch that supplies the evaluation policy, in its own color.
+    const midpoint = lerp(origin, current.point, 0.46 + 0.07 * steps / n);
+    let subOffset = 16;
+    if (multi) {
+      // Keep the text between the lower intrinsic stars on short rollouts.
+      const [sx] = project(lerp(origin, current.point, 0.5));
+      const left = rewards[3] ? project(rewards[3])[0] + 42 : 0;
+      const right = project(rewards[0])[0] - 42;
+      const anchor = Math.min(Math.max(left, project(origin)[0] + 58), right);
+      subOffset = Math.max(16, anchor - sx);
+    }
+    label(ctx, midpoint, ['Subpolicy', 'updates'], subOffset, 24, colors[current.best],
+      together ? 1 : 1 - done, elapsed(0));
+    if (evaluated) {
+      const [ex, ey] = project(evaluated.point);
+      let dx, dy;
+      if (multi) {
+        // Follow the green diamond while leaving space for the gold star.
+        dx = Math.min(0, project(optimum)[0] - ex) - 58 + 46 * ease((167 - ex) / 50);
+        dy = Math.min(0, leftY - ey) - 25;
+      } else {
         const [ox, oy] = project(steps === n ? origin : history[i-1].meta);
         const close = ease((70 - Math.abs(ex - ox)) / 25) * ease((60 - Math.abs(ey - oy)) / 30);
-        label(ctx, evaluated.point, ['Evaluation', 'policy'], -48 + 80 * close,
-          -15 - 15 * close, green, together ? 1 : done - moving, elapsed(0.36));
+        dx = -48 + 80 * close;
+        dy = -15 - 15 * close;
       }
+      label(ctx, evaluated.point, ['Evaluation', 'policy'], dx, dy,
+        green, together ? 1 : done - moving, elapsed(0.36));
     }
 
     const point = evaluated?.point || adapt(origin, rewards[current.best], steps);
