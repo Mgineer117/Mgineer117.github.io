@@ -191,9 +191,9 @@
     }
   }
 
-  function diamond(ctx, point, star = optimum) {
-    // Keep this panel's star visible when the evaluation policy reaches it.
-    const [x, y] = project(point), [u, v] = project(star);
+  function diamond(ctx, point) {
+    // Leave the star visible when an evaluation policy reaches the optimum.
+    const [x, y] = project(point), [u, v] = project(optimum);
     const reached = Math.hypot(x - u, y - v) < 8;
     marker(ctx, point, 'diamond', reached ? null : green, reached ? 12 : 6.6);
   }
@@ -317,9 +317,9 @@
       const panel = plots[index + 1];
       const p = lerp(row[key], next[key], motion);
       trail(panel, [...past.map(h => h[key]), p], green, 'diamond');
-      const star = index === 0 ? rewards[pgReward] : optimum;
-      marker(panel, star, 'star', index === 0 ? colors[pgReward] : gold, index === 0 ? 7.5 : 8.5);
-      diamond(panel, p, star);
+      marker(panel, optimum, 'star', gold, 8.5);
+      if (index === 0) marker(panel, rewards[pgReward], 'star', colors[pgReward], 7.5);
+      diamond(panel, p);
       scores[index + 1].textContent = landscape(p).value.toFixed(3);
     }
     counter.textContent = 'Update ' + i + ' / ' + updates;
