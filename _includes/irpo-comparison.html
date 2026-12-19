@@ -1,0 +1,51 @@
+<link rel="stylesheet" href="{{ '/assets/css/irpo-comparison.css' | relative_url }}">
+<div class="irpo-lab" markdown="0" role="group" aria-label="Interactive 3D comparison of IRPO and policy gradient" hidden>
+  <div class="irpo-settings">
+    {% assign settings = "
+      n|N · Steps|Subpolicy steps (N)|1|10|1|5,
+      k|K · Rewards|Intrinsic rewards (K)|1|4|1|1,
+      sub|Subpolicy LR|Subpolicy learning rate|0.01|0.25|0.01|0.1,
+      target_kl|Meta target KL|Meta-policy target KL|0.0001|0.2|0.0001|0.1,
+      pg|PG learning rate|Learning rate for both policy gradient methods|0.01|0.8|0.01|0.25
+    " | split: "," %}
+    {% for setting in settings %}
+      {% assign s = setting | strip | split: "|" %}
+      <div title="{{ s[2] }}">
+        <label for="irpo-{{ s[0] }}">{{ s[1] }}</label>
+        <input type="number" id="irpo-{{ s[0] }}" name="{{ s[0] }}" min="{{ s[3] }}" max="{{ s[4] }}" step="{{ s[5] }}" value="{{ s[6] }}" aria-label="{{ s[2] }}">
+        <input type="range" min="{{ s[3] }}" max="{{ s[4] }}" step="{{ s[5] }}" value="{{ s[6] }}" aria-label="{{ s[2] }} slider">
+      </div>
+    {% endfor %}
+  </div>
+  <div class="irpo-figure">
+    <div class="irpo-legend">
+      <span><i class="irpo-dot"></i>Meta-policy</span>
+      <span class="irpo-options"></span>
+      <span><i class="irpo-diamond"></i>Evaluation policy</span>
+      <span class="irpo-targets"></span>
+      <span><i class="irpo-star irpo-gold"></i>Extrinsic optimum</span>
+    </div>
+    <div class="irpo-plots">
+      {% for method in (1..3) %}
+        <div>
+          <div class="irpo-method">{% if method == 1 %}IRPO (ours){% else %}Policy gradient on <span><i>J</i><sub>ext</sub>{% if method == 2 %} + 0.5 <i>J</i><sub>int</sub>{% endif %}</span>{% endif %}</div>
+          <canvas width="960" height="750" role="img"></canvas>
+          <div class="irpo-score"><i>J</i><sub>ext</sub> = <span></span></div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+  <div class="irpo-controls">
+    <button type="button" class="irpo-play">Play</button>
+    <input type="range" class="irpo-time" min="0" step="0.01" aria-label="Animation timeline">
+    <span class="irpo-update"></span>
+    <button type="button" class="irpo-reset">Reset defaults</button>
+    <button type="button" class="irpo-expand" hidden aria-label="Full screen" title="Full screen" aria-pressed="false">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+        <path d="M2 7V2H7 M11 2H16V7 M16 11V16H11 M7 16H2V11"/>
+      </svg>
+    </button>
+  </div>
+</div>
+<noscript><a href="{{ '/files/IRPO/irpo-comparison.gif' | relative_url }}">Watch the 3D comparison with the default settings</a></noscript>
+<script defer src="{{ '/assets/js/irpo-comparison.js' | relative_url }}"></script>
