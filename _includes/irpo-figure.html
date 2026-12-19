@@ -4,6 +4,9 @@
     {% if include.second %}
       <button type="button" class="filter-btn is-active" aria-pressed="true" data-gif="{{ directory }}{{ include.first }}.gif">{{ include.label }}</button>
       <button type="button" class="filter-btn" aria-pressed="false" data-gif="{{ directory }}{{ include.second }}.gif">{{ include.alternate }}</button>
+      {% if include.third %}
+        <button type="button" class="filter-btn" aria-pressed="false" data-gif="{{ directory }}{{ include.third }}.gif">{{ include.third_label }}</button>
+      {% endif %}
     {% endif %}
     <a href="{{ directory }}{{ include.first }}.gif" target="_blank" rel="noopener" style="margin-left:auto; font-size:13px">Full-size GIF &#8599;</a>
   </div>
