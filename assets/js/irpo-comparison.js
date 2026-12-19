@@ -226,23 +226,21 @@
   const clamp = t => Math.max(0, Math.min(1, t));
   const ease = t => clamp(t) ** 2 * (3 - 2 * clamp(t));
 
-  function label(ctx, point, lines, dx, dy, color, strength, elapsed) {
+  const metaLabel = lab.querySelector('.irpo-meta');
+  const subLabel = lab.querySelector('.irpo-sub');
+  const evalLabel = lab.querySelector('.irpo-eval');
+
+  // Keep text at browser resolution when the canvas is scaled down.
+  function label(element, point, dx, dy, color, strength, elapsed) {
     const [px, py] = project(point);
-    const x = Math.max(43, Math.min(width - 43, px + dx));
-    const y = Math.max(15, Math.min(height - 20, py + dy));
-    ctx.save();
-    ctx.globalAlpha = 0.38 + 0.62 * strength;
-    ctx.fillStyle = color;
-    ctx.strokeStyle = 'white';
-    ctx.lineWidth = 2.6;
-    ctx.textAlign = 'center';
+    const x = Math.max(50, Math.min(width - 50, px + dx));
+    const y = Math.max(18, Math.min(height - 18, py + dy));
     const pulse = ease(elapsed / 0.24) * ease((0.64 - elapsed) / 0.4);
-    ctx.font = 'bold ' + (14 * (1 + 0.05 * pulse)) + 'px Times New Roman';
-    lines.forEach((line, i) => {
-      ctx.strokeText(line, x, y + i * 13 - 2);
-      ctx.fillText(line, x, y + i * 13 - 2);
-    });
-    ctx.restore();
+    element.style.left = (100 * x / width) + '%';
+    element.style.top = (100 * y / height) + '%';
+    element.style.color = color;
+    element.style.opacity = 0.68 + 0.32 * strength;
+    element.style.setProperty('--pulse', 1 + 0.05 * pulse);
   }
 
   const play = lab.querySelector('.irpo-play');
@@ -301,10 +299,12 @@
     const [mx, my] = project(meta);
     const leftY = multi ? project(rewards[1])[1] : 0;
     const clearance = ease((54 - Math.abs(my - leftY)) / 32);
-    const metaX = multi ? Math.max(56, mx - 56 - 36 * clearance) : mx - 48;
+    // Keep the wider text clear of the ticks on the left axis.
+    const margin = 56 + 14 * ease((leftY - my) / 20);
+    const metaX = multi ? Math.max(margin, mx - 56 - 36 * clearance) : mx - 52;
     const lift = multi ? -27 * ease((110 - mx) / 20) + 10 * ease((mx - 180) / 50)
       : -27 * ease((95 - mx) / 20);
-    label(ctx, meta, ['Meta-policy', 'update'], metaX - mx, lift, blue, together ? 1 : moving, elapsed(0.68));
+    label(metaLabel, meta, metaX - mx, lift, blue, together ? 1 : moving, elapsed(0.68));
 
     // Follow the branch that supplies the evaluation policy, in its own color.
     const midpoint = lerp(origin, current.point, 0.46 + 0.07 * steps / n);
@@ -313,12 +313,13 @@
       // Keep the text between the lower intrinsic stars on short rollouts.
       const [sx] = project(lerp(origin, current.point, 0.5));
       const left = rewards[3] ? project(rewards[3])[0] + 42 : 0;
-      const right = project(rewards[0])[0] - 42;
+      const right = project(rewards[0])[0] - 52;
       const anchor = Math.min(Math.max(left, project(origin)[0] + 58), right);
-      subOffset = Math.max(16, anchor - sx);
+      subOffset = Math.max(12, anchor - sx);
     }
-    label(ctx, midpoint, ['Subpolicy', 'updates'], subOffset, 24, colors[current.best],
+    label(subLabel, midpoint, subOffset, 24, colors[current.best],
       together ? 1 : 1 - done, elapsed(0));
+    evalLabel.hidden = !evaluated;
     if (evaluated) {
       const [ex, ey] = project(evaluated.point);
       let dx, dy;
@@ -332,7 +333,7 @@
         dx = -48 + 80 * close;
         dy = -15 - 15 * close;
       }
-      label(ctx, evaluated.point, ['Evaluation', 'policy'], dx, dy,
+      label(evalLabel, evaluated.point, dx, dy,
         green, together ? 1 : done - moving, elapsed(0.36));
     }
 
@@ -429,7 +430,7 @@
   }
 
   for (const ctx of plots) {
-    const title = ctx.canvas.previousElementSibling.textContent;
+    const title = ctx.canvas.parentElement.previousElementSibling.textContent;
     ctx.canvas.setAttribute('aria-label', title + ' on the 3D extrinsic return landscape');
   }
   recalculate();

@@ -90,6 +90,17 @@
 .irpo-method span { white-space: nowrap; font-weight: normal; }
 .irpo-plots sub { font-size: .72em; }
 .irpo-plots canvas { display: block; width: 100%; height: auto; }
+.irpo-landscape { position: relative; container-type: inline-size; }
+.irpo-phase {
+  position: absolute;
+  transition: none;
+  pointer-events: none;
+  white-space: nowrap;
+  font: bold clamp(12px, 5.2cqw, 26px)/1 "Times New Roman", serif;
+  -webkit-text-stroke: .19em white;
+  paint-order: stroke fill;
+  transform: translate(-50%, -50%) scale(var(--pulse));
+}
 .irpo-score { font-size: clamp(18px, 2.6cqw, 26px); color: #007844; }
 
 .irpo-controls { display: flex; border-top: 1px solid var(--line); }

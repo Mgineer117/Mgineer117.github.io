@@ -1,4 +1,5 @@
-<link rel="stylesheet" href="{{ '/assets/css/irpo-comparison.css' | relative_url }}">
+{% assign irpo_version = site.time | date: '%s' %}
+<link rel="stylesheet" href="{{ '/assets/css/irpo-comparison.css' | relative_url }}?v={{ irpo_version }}">
 <div class="irpo-lab" markdown="0" role="group" aria-label="Interactive 3D comparison of IRPO and policy gradient" hidden>
   <div class="irpo-settings">
     {% assign settings = "
@@ -29,7 +30,14 @@
       {% for method in (1..3) %}
         <div>
           <div class="irpo-method">{% if method == 1 %}IRPO (ours){% else %}Policy gradient on <span><i>J</i><sub>ext</sub>{% if method == 2 %} + 0.5 <i>J</i><sub>int</sub>{% endif %}</span>{% endif %}</div>
-          <canvas width="960" height="750" role="img"></canvas>
+          <div class="irpo-landscape">
+            <canvas width="960" height="750" role="img"></canvas>
+            {% if method == 1 %}
+              <span class="irpo-phase irpo-meta">Meta-policy<br>update</span>
+              <span class="irpo-phase irpo-sub">Subpolicy<br>updates</span>
+              <span class="irpo-phase irpo-eval">Evaluation<br>policy</span>
+            {% endif %}
+          </div>
           <div class="irpo-score"><i>J</i><sub>ext</sub> = <span></span></div>
         </div>
       {% endfor %}
@@ -48,4 +56,4 @@
   </div>
 </div>
 <noscript><a href="{{ '/files/IRPO/irpo-comparison.gif' | relative_url }}">Watch the 3D comparison with the default settings</a></noscript>
-<script defer src="{{ '/assets/js/irpo-comparison.js' | relative_url }}"></script>
+<script defer src="{{ '/assets/js/irpo-comparison.js' | relative_url }}?v={{ irpo_version }}"></script>
